@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic AI Skill-Sandbox POC</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+    <style>
+        .drop-zone { min-height: 80px; border: 2px dashed #4b5563; transition: all 0.3s; }
+        .drop-zone.active { border-color: #3b82f6; background: #1e293b; }
+        .draggable-node { cursor: grab; user-select: none; }
+        .draggable-node:active { cursor: grabbing; }
+        .success-glow { box-shadow: 0 0 20px rgba(34, 197, 94, 0.5); }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans min-h-screen flex flex-col">
+
+    <header class="p-6 border-b border-slate-800 flex justify-between items-center bg-slate-900 sticky top-0 z-10">
+        <div>
+            <h1 class="text-xl font-bold bg-gradient-to-r from-blue-400 to-emerald-400 bg-clip-text text-transparent">
+                Skill-Gap Sandbox: Agentic AI
+            </h1>
+            <p class="text-xs text-slate-400">Task: Build an Autonomous Refund Agent</p>
+        </div>
+        <div class="flex gap-4">
+            <div class="text-right">
+                <span class="block text-xs text-slate-500 uppercase">Current Streak</span>
+                <span class="font-mono text-emerald-400">04 Days</span>
+            </div>
+            <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center font-bold">JD</div>
+        </div>
+    </header>
+
+    <main class="flex-1 p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <div class="lg:col-span-4 space-y-4">
+            <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-wider">Available Agents/Tools</h2>
+            <div id="toolbox" class="space-y-3">
+                <div draggable="true" data-type="trigger" class="draggable-node p-4 bg-slate-800 border border-slate-700 rounded-lg hover:border-blue-500 transition-colors">
+                    <span class="text-xs font-bold text-blue-400 uppercase block mb-1">Trigger</span>
+                    <p class="text-sm font-medium">Customer Email Received</p>
+                </div>
+                <div draggable="true" data-type="logic" class="draggable-node p-4 bg-slate-800 border border-slate-700 rounded-lg hover:border-emerald-500 transition-colors">
+                    <span class="text-xs font-bold text-emerald-400 uppercase block mb-1">Reasoning Agent</span>
+                    <p class="text-sm font-medium">Verify Policy Compliance</p>
+                </div>
+                <div draggable="true" data-type="action" class="draggable-node p-4 bg-slate-800 border border-slate-700 rounded-lg hover:border-purple-500 transition-colors">
+                    <span class="text-xs font-bold text-purple-400 uppercase block mb-1">Tool/API</span>
+                    <p class="text-sm font-medium">Stripe: Process Refund</p>
+                </div>
+                <div draggable="true" data-type="action" class="draggable-node p-4 bg-slate-800 border border-slate-700 rounded-lg hover:border-amber-500 transition-colors">
+                    <span class="text-xs font-bold text-amber-400 uppercase block mb-1">Communication Agent</span>
+                    <p class="text-sm font-medium">Draft Apology Email</p>
+                </div>
+            </div>
+
+            <div class="mt-8 p-4 bg-slate-800/50 border border-slate-700 rounded text-center">
+                <p class="text-[10px] text-slate-500 mb-2 uppercase italic">Sponsored Content</p>
+                <div class="h-32 bg-slate-700/30 rounded flex items-center justify-center text-slate-500 text-xs">
+                    [AdSense Placeholder: Cloud Hosting Deals]
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-8 flex flex-col">
+            <div class="bg-slate-800/30 rounded-xl p-6 border border-slate-700 flex-1 relative">
+                <h2 class="text-lg font-semibold mb-4">Workflow Canvas</h2>
+                <p class="text-sm text-slate-400 mb-6 italic">Drag the components into the correct operational sequence (Step 1 to 4).</p>
+
+                <div id="workspace" class="space-y-4">
+                    <div class="drop-zone rounded-xl flex items-center justify-center text-slate-600 text-sm" data-step="1">Step 1: Initiation</div>
+                    <div class="flex justify-center"><div class="w-0.5 h-4 bg-slate-700"></div></div>
+                    <div class="drop-zone rounded-xl flex items-center justify-center text-slate-600 text-sm" data-step="2">Step 2: Logic/Reasoning</div>
+                    <div class="flex justify-center"><div class="w-0.5 h-4 bg-slate-700"></div></div>
+                    <div class="drop-zone rounded-xl flex items-center justify-center text-slate-600 text-sm" data-step="3">Step 3: Action Execution</div>
+                    <div class="flex justify-center"><div class="w-0.5 h-4 bg-slate-700"></div></div>
+                    <div class="drop-zone rounded-xl flex items-center justify-center text-slate-600 text-sm" data-step="4">Step 4: Final Closure</div>
+                </div>
+
+                <div class="mt-8 flex justify-end gap-3">
+                    <button onclick="checkLogic()" class="px-6 py-2 bg-blue-600 hover:bg-blue-500 rounded-lg font-bold transition-all transform active:scale-95">Verify Workflow</button>
+                    <button onclick="location.reload()" class="px-6 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg font-bold">Reset</button>
+                </div>
+
+                <div id="feedback" class="hidden mt-6 p-4 rounded-lg bg-emerald-900/40 border border-emerald-500/50">
+                    <h3 class="font-bold text-emerald-400">System Validated! 🚀</h3>
+                    <p class="text-sm text-emerald-200">You successfully designed a 'Self-Correcting Refund Loop'. Your logic efficiency is in the top 5%.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let draggedItem = null;
+
+        const nodes = document.querySelectorAll('.draggable-node');
+        const zones = document.querySelectorAll('.drop-zone');
+
+        nodes.forEach(node => {
+            node.addEventListener('dragstart', () => {
+                draggedItem = node;
+                node.style.opacity = '0.5';
+            });
+            node.addEventListener('dragend', () => {
+                node.style.opacity = '1';
+                draggedItem = null;
+            });
+        });
+
+        zones.forEach(zone => {
+            zone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                zone.classList.add('active');
+            });
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('active');
+            });
+            zone.addEventListener('drop', () => {
+                zone.classList.remove('active');
+                if (draggedItem) {
+                    const clone = draggedItem.cloneNode(true);
+                    clone.classList.remove('draggable-node');
+                    clone.classList.add('w-full');
+                    zone.innerHTML = '';
+                    zone.appendChild(clone);
+                    zone.setAttribute('data-filled', draggedItem.getAttribute('data-type'));
+                }
+            });
+        });
+
+        function checkLogic() {
+            const steps = Array.from(zones).map(z => z.getAttribute('data-filled'));
+            const correctSequence = ['trigger', 'logic', 'action', 'action']; 
+            
+            // Note: Step 3 & 4 can be swappable actions in some cases, 
+            // but for this POC we check specific logic order.
+            if (steps[0] === 'trigger' && steps[1] === 'logic') {
+                document.getElementById('feedback').classList.remove('hidden');
+                document.getElementById('workspace').classList.add('success-glow');
+            } else {
+                alert("Logic Error: An Agentic system must start with a Trigger and follow with Reasoning before taking Action!");
+            }
+        }
+    </script>
+</body>
+</html>
