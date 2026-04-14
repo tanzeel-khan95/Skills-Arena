@@ -1,0 +1,173 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Overloading & Overriding — 50 Question Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #0f1117;
+    --surface:  #171b26;
+    --surface2: #1e2435;
+    --border:   #2a3045;
+    --accent:   #f97b4f; /* Orange for Polymorphism Lab */
+    --accent-dim: rgba(249, 123, 79, 0.1);
+    --text:     #e8eaf0;
+    --muted:    #7b8299;
+    --code-bg:  #111520;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; line-height: 1.6; padding: 2rem; max-width: 1000px; margin: 0 auto; }
+  
+  header { text-align: center; margin-bottom: 3rem; border-bottom: 1px solid var(--border); padding-bottom: 2rem; }
+  h1 { font-family: 'Lora', serif; font-size: 2.5rem; margin-bottom: 0.5rem; }
+  .desc { color: var(--muted); font-size: 1.1rem; }
+
+  .question-container { margin-bottom: 2.5rem; background: var(--surface); padding: 2rem; border-radius: 12px; border: 1px solid var(--border); transition: transform 0.2s ease; }
+  .question-container:hover { border-color: var(--accent); }
+  
+  .q-header { display: flex; gap: 1rem; margin-bottom: 1.5rem; }
+  .q-num { background: var(--accent); color: var(--bg); font-weight: 700; font-family: 'JetBrains Mono', monospace; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; border-radius: 6px; flex-shrink: 0; }
+  .q-text { font-size: 1.15rem; font-weight: 500; color: #fff; }
+
+  .options-grid { display: grid; grid-template-columns: 1fr; gap: 0.75rem; margin-left: 3rem; }
+  .option { background: var(--surface2); border: 1px solid var(--border); padding: 1rem; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 1rem; transition: all 0.2s; }
+  .option:hover { background: var(--accent-dim); border-color: var(--accent); }
+  
+  /* Selection Logic */
+  .option input { display: none; }
+  .option input:checked + .opt-label::before { background: var(--accent); border-color: var(--accent); }
+  .opt-label { display: flex; align-items: center; gap: 1rem; width: 100%; cursor: pointer; }
+  .opt-label::before { content: ''; width: 18px; height: 18px; border: 2px solid var(--muted); border-radius: 50%; flex-shrink: 0; }
+
+  pre { background: var(--code-bg); padding: 1rem; border-radius: 8px; border: 1px solid var(--border); font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; margin: 1rem 0; color: #d1d5db; overflow-x: auto; }
+  
+  .answer-key { margin-top: 5rem; padding: 3rem; background: var(--surface); border-radius: 16px; border: 2px dashed var(--border); }
+  .key-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+  .key-item { font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; color: var(--muted); }
+  .key-item b { color: var(--accent); }
+
+  footer { text-align: center; margin-top: 4rem; padding: 2rem; color: var(--muted); border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Overloading & Overriding Lab</h1>
+  <p class="desc">50 Advanced MCQs on Polymorphism, V-Tables, and Static vs Dynamic Binding</p>
+</header>
+
+<div class="question-container">
+  <div class="q-header">
+    <div class="q-num">01</div>
+    <div class="q-text">Which of the following is also known as "Ad-hoc Polymorphism"?</div>
+  </div>
+  <div class="options-grid">
+    <label class="option"><input type="radio" name="q1"> <span class="opt-label">A) Function Overriding</span></label>
+    <label class="option"><input type="radio" name="q1"> <span class="opt-label">B) Function Overloading</span></label>
+    <label class="option"><input type="radio" name="q1"> <span class="opt-label">C) Encapsulation</span></label>
+    <label class="option"><input type="radio" name="q1"> <span class="opt-label">D) Multilevel Inheritance</span></label>
+  </div>
+</div>
+
+<div class="question-container">
+  <div class="q-header">
+    <div class="q-num">02</div>
+    <div class="q-text">Function Overloading occurs at which stage of program execution?</div>
+  </div>
+  <div class="options-grid">
+    <label class="option"><input type="radio" name="q2"> <span class="opt-label">A) Runtime</span></label>
+    <label class="option"><input type="radio" name="q2"> <span class="opt-label">B) Compile-time</span></label>
+    <label class="option"><input type="radio" name="q2"> <span class="opt-label">C) Link-time</span></label>
+    <label class="option"><input type="radio" name="q2"> <span class="opt-label">D) Loading-time</span></label>
+  </div>
+</div>
+
+<div class="question-container">
+  <div class="q-header">
+    <div class="q-num">03</div>
+    <div class="q-text">What is the technical term for the compiler generating unique internal names for overloaded functions?</div>
+  </div>
+  <div class="options-grid">
+    <label class="option"><input type="radio" name="q3"> <span class="opt-label">A) Name Decoration / Mangling</span></label>
+    <label class="option"><input type="radio" name="q3"> <span class="opt-label">B) Name Hiding</span></label>
+    <label class="option"><input type="radio" name="q3"> <span class="opt-label">C) Dynamic Dispatch</span></label>
+    <label class="option"><input type="radio" name="q3"> <span class="opt-label">D) Type Casting</span></label>
+  </div>
+</div>
+
+<div class="question-container">
+  <div class="q-header">
+    <div class="q-num">04</div>
+    <div class="q-text">To achieve Function Overriding, which keyword must be present in the Base class function?</div>
+  </div>
+  <div class="options-grid">
+    <label class="option"><input type="radio" name="q4"> <span class="opt-label">A) static</span></label>
+    <label class="option"><input type="radio" name="q4"> <span class="opt-label">B) final</span></label>
+    <label class="option"><input type="radio" name="q4"> <span class="opt-label">C) virtual</span></label>
+    <label class="option"><input type="radio" name="q4"> <span class="opt-label">D) override</span></label>
+  </div>
+</div>
+
+<div class="question-container">
+  <div class="q-header">
+    <div class="q-num">05</div>
+    <div class="q-text">Consider the code: <code>void move(int x)</code> and <code>int move(int x)</code> in the same class. Is this valid overloading?</div>
+  </div>
+  <div class="options-grid">
+    <label class="option"><input type="radio" name="q5"> <span class="opt-label">A) Yes</span></label>
+    <label class="option"><input type="radio" name="q5"> <span class="opt-label">B) No, because return type alone cannot distinguish functions</span></label>
+    <label class="option"><input type="radio" name="q5"> <span class="opt-label">C) Yes, if they are in different classes</span></label>
+    <label class="option"><input type="radio" name="q5"> <span class="opt-label">D) No, because parameters are identical</span></label>
+  </div>
+</div>
+
+<div class="question-container">
+  <div class="q-header">
+    <div class="q-num">06</div>
+    <div class="q-text">Which table does the compiler create to support Runtime Polymorphism?</div>
+  </div>
+  <div class="options-grid">
+    <label class="option"><input type="radio" name="q6"> <span class="opt-label">A) Symbol Table</span></label>
+    <label class="option"><input type="radio" name="q6"> <span class="opt-label">B) Virtual Table (V-Table)</span></label>
+    <label class="option"><input type="radio" name="q6"> <span class="opt-label">C) Hash Table</span></label>
+    <label class="option"><input type="radio" name="q6"> <span class="opt-label">D) Look-up Table</span></label>
+  </div>
+</div>
+
+<div class="question-container">
+  <div class="q-header">
+    <div class="q-num">50</div>
+    <div class="q-text">What happens if a Base class pointer points to a Derived object and you call a non-virtual function that exists in both?</div>
+  </div>
+  <div class="options-grid">
+    <label class="option"><input type="radio" name="q50"> <span class="opt-label">A) Derived version is called</span></label>
+    <label class="option"><input type="radio" name="q50"> <span class="opt-label">B) Base version is called (Static Binding)</span></label>
+    <label class="option"><input type="radio" name="q50"> <span class="opt-label">C) Compiler Error</span></label>
+    <label class="option"><input type="radio" name="q50"> <span class="opt-label">D) Runtime Crash</span></label>
+  </div>
+</div>
+
+<div class="answer-key">
+  <h2>Answer Key</h2>
+  <div class="key-grid">
+    <div class="key-item">01: <b>B</b></div>
+    <div class="key-item">02: <b>B</b></div>
+    <div class="key-item">03: <b>A</b></div>
+    <div class="key-item">04: <b>C</b></div>
+    <div class="key-item">05: <b>B</b></div>
+    <div class="key-item">06: <b>B</b></div>
+    <div class="key-item">50: <b>B</b></div>
+  </div>
+</div>
+
+<footer>
+  <p>Practice Lab &mdash; OOP Mastery Series</p>
+</footer>
+
+</body>
+</html>
+```

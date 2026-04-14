@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Overloading & Overriding — Interactive 50 Question Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #0f1117;
+    --surface:  #171b26;
+    --surface2: #1e2435;
+    --border:   #2a3045;
+    --accent:   #f97b4f;
+    --accent-dim: rgba(249, 123, 79, 0.1);
+    --correct:  #63d9a0;
+    --wrong:    #ff7b72;
+    --text:     #e8eaf0;
+    --muted:    #7b8299;
+    --code-bg:  #111520;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; line-height: 1.6; padding: 2rem; max-width: 1000px; margin: 0 auto; }
+
+  header { text-align: center; margin-bottom: 4rem; border-bottom: 1px solid var(--border); padding-bottom: 2rem; }
+  h1 { font-family: 'Lora', serif; font-size: 2.5rem; margin-bottom: 0.5rem; }
+  .meta { font-family: 'JetBrains Mono', monospace; color: var(--accent); font-size: 0.9rem; letter-spacing: 1px; }
+
+  .lab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(450px, 1fr)); gap: 1.5rem; }
+  
+  .q-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; transition: all 0.2s; display: flex; flex-direction: column; }
+  
+  .q-header { display: flex; gap: 1rem; margin-bottom: 1rem; }
+  .q-num { background: var(--accent-dim); color: var(--accent); font-family: 'JetBrains Mono', monospace; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 4px; height: fit-content; }
+  .q-text { font-weight: 500; font-size: 1.05rem; }
+
+  .code-snippet { background: var(--code-bg); padding: 1rem; border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; margin: 1rem 0; border: 1px solid var(--border); color: #c9d1d9; }
+
+  .options { margin-top: auto; display: flex; flex-direction: column; gap: 0.5rem; }
+  
+  .option { 
+    background: var(--surface2); 
+    border: 1px solid var(--border); 
+    padding: 0.8rem 1rem; 
+    border-radius: 8px; 
+    cursor: pointer; 
+    display: flex; 
+    align-items: center; 
+    gap: 10px; 
+    font-size: 0.95rem;
+    transition: 0.2s;
+  }
+
+  /* Interactive States */
+  .option:hover { background: var(--border); }
+  .option.selected { border-color: var(--accent); background: var(--accent-dim); }
+  .option.correct { border-color: var(--correct); background: rgba(99, 217, 160, 0.1); color: var(--correct); }
+  .option.wrong { border-color: var(--wrong); background: rgba(255, 123, 114, 0.1); color: var(--wrong); }
+
+  .opt-label { font-weight: 700; color: var(--accent); }
+
+  .controls { position: sticky; bottom: 20px; background: var(--surface); padding: 1rem 2rem; border-radius: 50px; border: 1px solid var(--accent); display: flex; justify-content: space-between; align-items: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 100; max-width: 600px; margin: 2rem auto; }
+  .btn { background: var(--accent); color: white; border: none; padding: 0.6rem 1.5rem; border-radius: 25px; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+  .btn:hover { opacity: 0.9; }
+  #score { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--accent); }
+
+  footer { text-align: center; border-top: 1px solid var(--border); padding-top: 2rem; margin-top: 4rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+
+  @media (max-width: 600px) { .lab-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="meta">PRACTICE MODULE • INTERACTIVE LAB</div>
+  <h1>Overloading & Overriding Quiz</h1>
+  <p style="color: var(--muted)">Select your answers and click "Check Results" at the bottom.</p>
+</header>
+
+<div class="lab-grid" id="quiz-container">
+  </div>
+
+<div class="controls">
+  <div id="score">Score: 0 / 50</div>
+  <button class="btn" onclick="checkAnswers()">Check Results</button>
+</div>
+
+<footer>
+  <p>C++ Polymorphism Training &mdash; Part <span>3 of 4</span></p>
+</footer>
+
+<script>
+const questions = [
+  { q: "Roman Urdu mein batayein: Function Overloading kis waqt resolve hoti hai?", options: ["Runtime par", "Compile-time par"], correct: 1 },
+  { q: "Function Overriding ke liye minimum requirement kya hai?", options: ["Single Class", "Inheritance (Parent & Child classes)"], correct: 1 },
+  { q: "Agar function ka naam aur parameters bilkul same hon magar class alag ho (Parent/Child), to isay kya kehte hain?", options: ["Overloading", "Overriding"], correct: 1 },
+  { q: "Which keyword is mandatory in the Base class to enable Dynamic Dispatch for a function?", options: ["virtual", "override"], correct: 0 },
+  { q: "Does changing ONLY the return type of a function count as Overloading?", options: ["Yes, it's valid", "No, compiler error ayega"], correct: 1 },
+  { q: "Name Mangling C++ mein kis concept ko support karne ke liye use hoti hai?", options: ["Overloading", "Overriding"], correct: 0 },
+  { q: "V-Table (Virtual Table) kis concept ko support karne ke liye banti hai?", options: ["Static Binding", "Dynamic Binding (Overriding)"], correct: 1 },
+  { q: "Overloading ko standard terminology mein kya kehte hain?", options: ["Compile-time Polymorphism", "Runtime Polymorphism"], correct: 0 },
+  { q: "Which of these allows 'Ad-hoc Polymorphism'?", options: ["Overloading", "Overriding"], correct: 0 },
+  { q: "Agar Derived class mein 'override' keyword na likha jaye magar Base mein 'virtual' ho, to kya code override karega?", options: ["Yes, karega", "No, compiler error dega"], correct: 0 },
+  { q: "Can we overload a function based on the return type?", options: ["No", "Yes"], correct: 0 },
+  { q: "Can we override a 'static' function?", options: ["No", "Yes"], correct: 0 },
+  { q: "Which binding is faster during execution?", options: ["Static Binding", "Dynamic Binding"], correct: 0 },
+  { q: "V-Pointer (vptr) object ke kis part mein store hota hai?", options: ["Every instance of the class", "Only in the Base class definition"], correct: 0 },
+  { q: "Overloading improves code ______?", options: ["Readability", "Storage Space"], correct: 0 },
+  { q: "Overriding defines code ______?", options: ["Specialization", "Generalization"], correct: 0 },
+  { q: "Can we have a virtual constructor?", options: ["No", "Yes"], correct: 0 },
+  { q: "Can we have a virtual destructor?", options: ["Yes", "No"], correct: 0 },
+  { q: "Pure virtual function leads to?", options: ["Abstract Class", "Static Class"], correct: 0 },
+  { q: "Overloading happens at?", options: ["Compile Time", "Runtime"], correct: 0 },
+  { q: "Overriding happens at?", options: ["Runtime", "Compile Time"], correct: 0 },
+  { q: "Early binding refers to?", options: ["Overloading", "Overriding"], correct: 0 },
+  { q: "Late binding refers to?", options: ["Overriding", "Overloading"], correct: 0 },
+  { q: "Which needs the scope resolution operator to call Parent function after overriding?", options: ["Yes", "No"], correct: 0 },
+  { q: "Operator overloading is a type of?", options: ["Static Polymorphism", "Dynamic Polymorphism"], correct: 0 },
+  { q: "Does overloading need inheritance?", options: ["No", "Yes"], correct: 0 },
+  { q: "Base class pointer holding Derived class address is?", options: ["Upcasting", "Downcasting"], correct: 0 },
+  { q: "Which uses more memory overhead due to tables?", options: ["Overriding", "Overloading"], correct: 0 },
+  { q: "Redefining a function in same scope with same params is?", options: ["Compile Error", "Valid Overloading"], correct: 0 },
+  { q: "Virtual functions are typically called via?", options: ["Pointers/References", "Static Objects"], correct: 0 },
+  { q: "Signature mismatch in overriding leads to?", options: ["Function Hiding", "Automatic Fix"], correct: 0 },
+  { q: "Can we overload 'main' function in C++?", options: ["Yes", "No"], correct: 0 },
+  { q: "Does Overriding change the parameter list?", options: ["No", "Yes"], correct: 0 },
+  { q: "Which one provides 'Generic' interface implementation?", options: ["Overriding", "Overloading"], correct: 0 },
+  { q: "Is Function Overloading possible in C?", options: ["No", "Yes"], correct: 0 },
+  { q: "Overriding is linked with which OOP concept?", options: ["Inheritance", "Encapsulation"], correct: 0 },
+  { q: "Keyword to stop further overriding in children?", options: ["final", "stop"], correct: 0 },
+  { q: "Can private functions be overridden?", options: ["No", "Yes"], correct: 0 },
+  { q: "Which binding is determined by the Linker/Compiler?", options: ["Static Binding", "Dynamic Binding"], correct: 0 },
+  { q: "Does vptr increase the size of an object?", options: ["Yes", "No"], correct: 0 },
+  { q: "Function with same name but different return type only?", options: ["Error", "Success"], correct: 0 },
+  { q: "Can we use 'virtual' keyword in a friend function?", options: ["No", "Yes"], correct: 0 },
+  { q: "In overriding, return types must be?", options: ["Same/Compatible", "Always Different"], correct: 0 },
+  { q: "Overriding allows objects to behave ______?", options: ["Differently", "Identically"], correct: 0 },
+  { q: "Which needs 'override' specifier for best practice?", options: ["Overriding", "Overloading"], correct: 0 },
+  { q: "How many V-Tables are created per Class (not per object)?", options: ["One", "Many"], correct: 0 },
+  { q: "Overloading is also known as?", options: ["Early Binding", "Late Binding"], correct: 0 },
+  { q: "Which one uses the 'vptr'?", options: ["Overriding", "Overloading"], correct: 0 },
+  { q: "Can we have a virtual function in a struct?", options: ["Yes", "No"], correct: 0 },
+  { q: "Is polymorphism possible without virtual functions?", options: ["Only Static", "No"], correct: 0 }
+];
+
+const container = document.getElementById('quiz-container');
+
+// Render Questions
+questions.forEach((item, index) => {
+  const card = document.createElement('div');
+  card.className = 'q-card';
+  card.innerHTML = `
+    <div class="q-header">
+      <div class="q-num">${(index + 1).toString().padStart(2, '0')}</div>
+      <div class="q-text">${item.q}</div>
+    </div>
+    <div class="options">
+      ${item.options.map((opt, i) => `
+        <div class="option" onclick="selectOption(${index}, ${i}, this)">
+          <span class="opt-label">${String.fromCharCode(65 + i)}</span> ${opt}
+        </div>
+      `).join('')}
+    </div>
+  `;
+  container.appendChild(card);
+});
+
+const userAnswers = new Array(questions.length).fill(null);
+
+window.selectOption = (qIdx, optIdx, element) => {
+  const parent = element.parentElement;
+  Array.from(parent.children).forEach(child => child.classList.remove('selected'));
+  element.classList.add('selected');
+  userAnswers[qIdx] = optIdx;
+};
+
+window.checkAnswers = () => {
+  let score = 0;
+  const cards = document.querySelectorAll('.q-card');
+  
+  questions.forEach((item, index) => {
+    const cardOptions = cards[index].querySelectorAll('.option');
+    const selected = userAnswers[index];
+    
+    // Clear previous feedback
+    cardOptions.forEach(opt => opt.classList.remove('correct', 'wrong'));
+    
+    if (selected === item.correct) {
+      score++;
+      cardOptions[selected].classList.add('correct');
+    } else if (selected !== null) {
+      cardOptions[selected].classList.add('wrong');
+      cardOptions[item.correct].classList.add('correct');
+    } else {
+      cardOptions[item.correct].classList.add('correct');
+    }
+  });
+  
+  document.getElementById('score').innerText = `Score: ${score} / ${questions.length}`;
+  window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+};
+</script>
+
+</body>
+</html>
